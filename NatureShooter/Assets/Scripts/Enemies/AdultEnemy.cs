@@ -36,6 +36,7 @@ public class AdultEnemy : EnemyBase
 		attackDuration = .5f;
 		visionRange = range * 1.5f;
 		moveSpeed = Random.Range(moveSpeedRange.x, moveSpeedRange.y);
+
 	}
 
 	protected void FixedUpdate()
@@ -53,7 +54,17 @@ public class AdultEnemy : EnemyBase
 				break;
 		}
 
-	}
+        if (rb.linearVelocity.x == 0f && rb.linearVelocity.y == 0f)
+        {
+            animator.speed = 0f;
+            animator.Play("adultwalk", 0, 1 / 5);
+
+        }
+        else
+        {
+            animator.speed = 1f;
+        }
+    }
 
 	protected override void ShootAtPlayer()
 	{

@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Diagnostics;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class Player : MonoBehaviour
@@ -10,8 +12,10 @@ public class Player : MonoBehaviour
 	[SerializeField] private GameObject startWeapon;
 	[SerializeField] private HealthUI HealthUI;
 	private Rigidbody2D rb;
+	[SerializeField] private SpriteRenderer playerSprite;
+	private Animator playerAnimator;
 
-	[Header("Player Statistics")]
+    [Header("Player Statistics")]
 	[SerializeField] private float acceleration;
 	[SerializeField] private float targetSpeed;
 	[SerializeField] public float playerHealth;
@@ -38,11 +42,14 @@ public class Player : MonoBehaviour
 	{
 		rb = GetComponent<Rigidbody2D>();
 		currWeapon = Instantiate(startWeapon, gunHoldPosition);
-		mainCam = Camera.main;
+        currWeapon.transform.localPosition = new Vector3(1f, 0f, 0f);
+        mainCam = Camera.main;
 		gameInput.OnShootAction += GameInput_OnShootAction;
 		startTime = Time.timeSinceLevelLoad;
 		HealthUI.SetMaxHealth(100f);
 
+		playerAnimator = GetComponentInChildren<Animator>();
+;
 		topLeftBound = GameObject.FindWithTag("TopLeftBound").GetComponent<Transform>();
 		bottomRightBound = GameObject.FindWithTag("BottomRightBound").GetComponent<Transform>();
 	}
@@ -61,6 +68,9 @@ public class Player : MonoBehaviour
 
 	private void Update()
 	{
+
+		UnityEngine.Debug.Log(rb.linearVelocity);
+
 		if (Input.GetKeyDown(KeyCode.Escape))
 		{
 			TogglePause();
@@ -70,6 +80,25 @@ public class Player : MonoBehaviour
 
 		inputVector = gameInput.GetMovementVectorNormalized();
 		UpdateTimer();
+
+		if (rb.linearVelocity.x > 0.01f)
+		{
+			playerSprite.flipX = true;
+		}
+		else if (rb.linearVelocity.x < -0.01f)
+		{
+			playerSprite.flipX = false;
+		}
+
+		if(rb.linearVelocity.x == 0f && rb.linearVelocity.y == 0f)
+		{
+			playerAnimator.speed = 0f;
+			playerAnimator.Play("walkfrontanimation", 0, 1/3 );
+
+		} else
+		{
+			playerAnimator.speed = 1f;
+		}
 	}
 
 	public void TogglePause()
@@ -99,23 +128,34 @@ public class Player : MonoBehaviour
 
 	private void HandleRotation()
 	{
+		//Vector3 mousePosition = gameInput.GetMouseWorldPosition();
+		//Vector2 mouseDirectionNormalized = (mousePosition - transform.position).normalized;
+		//transform.up = mouseDirectionNormalized;
+
 		Vector3 mousePosition = gameInput.GetMouseWorldPosition();
-		Vector2 mouseDirectionNormalized = (mousePosition - transform.position).normalized;
-		transform.up = mouseDirectionNormalized;
-	}
+        Vector2 direction = mousePosition - transform.position;
+        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+
+        gunHoldPosition.rotation = Quaternion.Euler(0f, 0f, angle);
+        SpriteRenderer gunSpriteRenderer = currWeapon.GetComponentInChildren<SpriteRenderer>();
+
+        if (gunSpriteRenderer != null)
+        {
+            gunSpriteRenderer.flipY = (angle > 90f || angle < -90f);
+        }
+    }
 
 	private void Shoot()
 	{
 		BasicGun basicGunScript = currWeapon.GetComponent<BasicGun>();
-		if (basicGunScript == null) { Debug.Log("No weapon script"); return; }
+		if (basicGunScript == null) { UnityEngine.Debug.Log("No weapon script"); return; }
 		GameObject bulletPrefab = basicGunScript.GetWeaponSO().GetBulletPrefab();
-		if (bulletPrefab == null) { Debug.Log("No bullet"); return; }
+		if (bulletPrefab == null) { UnityEngine.Debug.Log("No bullet"); return; }
 		WeaponSO weaponSO = basicGunScript.GetWeaponSO();
-
-		Vector3 mousePosition = gameInput.GetMouseWorldPosition();
+        Vector3 mousePosition = gameInput.GetMouseWorldPosition();
 		Vector2 mouseDirectionNormalized = (mousePosition - transform.position).normalized;
 
-		GameObject projectile = Instantiate(bulletPrefab, basicGunScript.GetBulletPoint().position, basicGunScript.GetBulletPoint().rotation);
+        GameObject projectile = Instantiate(bulletPrefab, basicGunScript.GetBulletPoint().position, basicGunScript.GetBulletPoint().rotation);
 
 		BasicBullet projectileScript = projectile.AddComponent<BasicBullet>();
 		projectileScript.Constructor(mouseDirectionNormalized, weaponSO.GetProjectileSpeed(), weaponSO.GetRange(), weaponSO.GetDamage());

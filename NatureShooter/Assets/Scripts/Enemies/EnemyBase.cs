@@ -29,6 +29,8 @@ public class EnemyBase : MonoBehaviour
 	protected Rigidbody2D rb;
 	private int hitTracker = 0;
 	private WaveManager waveManager;
+	protected SpriteRenderer spriteRenderer;
+	protected Animator animator;
 
 	protected virtual void Start()
 	{
@@ -36,6 +38,8 @@ public class EnemyBase : MonoBehaviour
 		topLeftBound = GameObject.FindWithTag("TopLeftBound").GetComponent<Transform>();
 		bottomRightBound = GameObject.FindWithTag("BottomRightBound").GetComponent<Transform>();
 		waveManager = GameObject.FindWithTag("WaveManager").GetComponent<WaveManager>();
+		spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+		animator = GetComponentInChildren<Animator>();
 
 		if (player != null)
 		{
@@ -69,7 +73,16 @@ public class EnemyBase : MonoBehaviour
 		float x = Mathf.Clamp(transform.position.x, topLeftBound.position.x + clampOffset, bottomRightBound.position.x - clampOffset);
 		float y = Mathf.Clamp(transform.position.y, bottomRightBound.position.y + clampOffset, topLeftBound.position.y - clampOffset);
 		transform.position = new Vector3(x, y, transform.position.z);
-	}
+
+        if (rb.linearVelocity.x > 0.01f)
+        {
+            spriteRenderer.flipX = true;
+        }
+        else if (rb.linearVelocity.x < -0.01f)
+        {
+            spriteRenderer.flipX = false;
+        }
+    }
 
 	public virtual void TakeDamage(float damage)
 	{
@@ -92,7 +105,7 @@ public class EnemyBase : MonoBehaviour
 		projectileScript.Constructor(baseDirection, projectileSpeed, range, damage, this);
 	}
 
-	protected void RotateEnemy()
+	protected virtual void RotateEnemy()
 	{
 		Vector2 dirToTarget = GetDirToTarget();
 		transform.up = dirToTarget;

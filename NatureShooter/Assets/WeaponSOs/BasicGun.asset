@@ -19,4 +19,4 @@ MonoBehaviour:
   damage: 10
   fireRate: 0.25
   projectileSpeed: 30
-  range: 10
+  range: 35

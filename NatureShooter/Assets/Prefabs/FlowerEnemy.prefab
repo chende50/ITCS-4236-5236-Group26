@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 7669506748171364318}
   - component: {fileID: 3021416353590662816}
   - component: {fileID: 7575671251713862520}
+  - component: {fileID: 3227885112689174224}
   m_Layer: 8
   m_Name: FlowerVisual
   m_TagString: Untagged
@@ -28,8 +29,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 12.44, y: 12.44, z: 12.44}
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 5722554797111988656}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -82,8 +83,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2747690628134850419, guid: a9716c16a44a94eed9b5c90fbf4d9bdd, type: 3}
-  m_Color: {r: 0.6313726, g: 0.21176468, b: 0.5159678, a: 1}
+  m_Sprite: {fileID: 764863479542234591, guid: d4b6fdbeb488e594db506f9dba86ffc2, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -130,14 +131,36 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1, y: 0.890625}
+    oldSize: {x: 0.12, y: 0.16}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1, y: 0.890625}
+  m_Size: {x: 0.1, y: 0.16}
   m_EdgeRadius: 0
+--- !u!95 &3227885112689174224
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3289175041068148624}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 031c57d9175cf024caa58de360111a4c, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &5115253402991037204
 GameObject:
   m_ObjectHideFlags: 0
@@ -193,6 +216,8 @@ MonoBehaviour:
   fireRate: 1
   damage: 15
   moveSpeedRange: {x: 0, y: 0}
+  animator: {fileID: 3227885112689174224}
+  spriteRenderer: {fileID: 3021416353590662816}
 --- !u!50 &1522469296951561438
 Rigidbody2D:
   serializedVersion: 5

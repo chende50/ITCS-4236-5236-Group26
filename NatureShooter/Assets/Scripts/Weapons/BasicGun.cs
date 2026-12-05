@@ -6,7 +6,7 @@ public class BasicGun : MonoBehaviour
 	[SerializeField] private WeaponSO weaponSO;
 	[SerializeField] private Transform bulletPoint;
 
-	public WeaponSO GetWeaponSO()
+    public WeaponSO GetWeaponSO()
 	{
 		return weaponSO;
 	}
