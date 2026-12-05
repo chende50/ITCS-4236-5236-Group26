@@ -145,7 +145,7 @@ PrefabInstance:
       objectReference: {fileID: 8952281904163070879, guid: 51f7ff7ff82df1577b59b87193ffe454, type: 3}
     - target: {fileID: 4395023694994367758, guid: 9008e62918454c6c182be43fcf550e90, type: 3}
       propertyPath: targetSpeed
-      value: 10
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 4395023694994367758, guid: 9008e62918454c6c182be43fcf550e90, type: 3}
       propertyPath: acceleration
@@ -78159,6 +78159,7 @@ GameObject:
   m_Component:
   - component: {fileID: 996687808}
   - component: {fileID: 996687807}
+  - component: {fileID: 996687809}
   m_Layer: 0
   m_Name: EnemySpawnManager
   m_TagString: Untagged
@@ -78173,15 +78174,17 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 996687806}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ccad0e435bf51014da573df7577736f0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawnManager
   enemiesToSpawn:
+  - {fileID: 8069462806650314859, guid: 36d5a9f4aa6e31d41ae11ffaa082571c, type: 3}
   - {fileID: -1192979377583582537, guid: 9134573817efa25468408fc3db94acc8, type: 3}
+  - {fileID: 3541299801299722514, guid: 8247df3b4dbe1fc4bbd48e028252c5e2, type: 3}
   affordableEnemies: []
-  budget: 3
+  budget: 1
   randomizeSpawnTimerBetween: {x: 7, y: 12}
   enemySpawnCountRange: {x: 1, y: 3}
   spawnDistanceFromPlayerRange: {x: 12, y: 18}
@@ -78201,6 +78204,28 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &996687809
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 996687806}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1915ec271aee524eaa3608000ab5e56, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  enemiesToSpawn:
+  - {fileID: 3541299801299722514, guid: 8247df3b4dbe1fc4bbd48e028252c5e2, type: 3}
+  - {fileID: -1192979377583582537, guid: 9134573817efa25468408fc3db94acc8, type: 3}
+  - {fileID: 8069462806650314859, guid: 36d5a9f4aa6e31d41ae11ffaa082571c, type: 3}
+  waveBudget: 5
+  initialSpawnBudget: 5
+  timeBetweenSpawns: 0.5
+  wave1Budget: 0
+  wave2Budget: 0
+  wave3Budget: 0
 --- !u!1 &1087103386
 GameObject:
   m_ObjectHideFlags: 0
@@ -78495,7 +78520,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 10
+  orthographic size: 12.56
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -78524,7 +78549,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   player: {fileID: 311501030}
-  cameraMoveSpeed: 5
+  xDistance: 0
+  yDistance: 0
+  zDistance: -10
+  gameInput: {fileID: 1601027037}
+  cameraAttraction: 0.1
+  mouseLerpDistance: 2
+  followSpeed: 10
+  lockCameraDistance: 0
+  downDirectionScalar: 1.4
 --- !u!114 &1396940155
 MonoBehaviour:
   m_ObjectHideFlags: 0

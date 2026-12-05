@@ -19,6 +19,9 @@ public class Player : MonoBehaviour
 	private Camera mainCam;
 	private GameObject currWeapon;
 
+	public Canvas pauseMenu;
+	private bool pauseOn = false;
+
 	private float score;
 	private float targetScore;
 	public float scoreMult = 1.0f;
@@ -28,34 +31,63 @@ public class Player : MonoBehaviour
 	private float currentTime;
 	private Vector2 inputVector;
 
+	private Transform topLeftBound;
+	private Transform bottomRightBound;
+
 	private void Start()
 	{
 		rb = GetComponent<Rigidbody2D>();
 		currWeapon = Instantiate(startWeapon, gunHoldPosition);
 		mainCam = Camera.main;
 		gameInput.OnShootAction += GameInput_OnShootAction;
-		startTime = Time.unscaledTime;
+		startTime = Time.timeSinceLevelLoad;
 		HealthUI.SetMaxHealth(100f);
+
+		topLeftBound = GameObject.FindWithTag("TopLeftBound").GetComponent<Transform>();
+		bottomRightBound = GameObject.FindWithTag("BottomRightBound").GetComponent<Transform>();
 	}
 
 	private void GameInput_OnShootAction(object sender, System.EventArgs e)
 	{
+		if (pauseOn) return;
 		Shoot();
 		//currentTime = 0f;
 	}
 
+	private void OnDisable()
+	{
+		gameInput.OnShootAction -= GameInput_OnShootAction;
+	}
+
 	private void Update()
 	{
-		//Vector2 mouseWorldPosition = gameInput.GetMouseWorldPosition();
+		if (Input.GetKeyDown(KeyCode.Escape))
+		{
+			TogglePause();
+		}
+
+		if (pauseOn) return;
+
 		inputVector = gameInput.GetMovementVectorNormalized();
 		UpdateTimer();
+	}
 
+	public void TogglePause()
+	{
+		pauseOn = !pauseOn;
+		pauseMenu.gameObject.SetActive(pauseOn);
+		Time.timeScale = pauseOn ? 0f : 1f;
 	}
 
 	private void FixedUpdate()
 	{
 		HandleMovement();
 		HandleRotation();
+
+		float clampOffset = 1f;
+		float x = Mathf.Clamp(transform.position.x, topLeftBound.position.x + clampOffset, bottomRightBound.position.x - clampOffset);
+		float y = Mathf.Clamp(transform.position.y, bottomRightBound.position.y + clampOffset, topLeftBound.position.y - clampOffset);
+		transform.position = new Vector3(x, y, transform.position.z);
 	}
 
 	private void HandleMovement()

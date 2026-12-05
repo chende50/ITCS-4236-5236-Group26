@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2796497750905814414}
-  - component: {fileID: -1192979377583582537}
+  - component: {fileID: 3541299801299722514}
   - component: {fileID: 6345111171694431056}
   m_Layer: 8
   m_Name: AdultEnemy
@@ -34,7 +34,7 @@ Transform:
   - {fileID: 4699384077840100803}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &-1192979377583582537
+--- !u!114 &3541299801299722514
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -43,20 +43,21 @@ MonoBehaviour:
   m_GameObject: {fileID: 700622945819362826}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: af45ecc30b27e3349818aaedcdf27008, type: 3}
+  m_Script: {fileID: 11500000, guid: 89696cbc844e4154684dce63a00332d3, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BullyEnemy
-  score: 500
-  health: 10
+  m_EditorClassIdentifier: Assembly-CSharp::AdultEnemy
+  score: 300
+  health: 50
   cost: 1
   projectilePrefab: {fileID: 6866555703173412744, guid: 2146babe6dea91346baaebfb2e58ff2f, type: 3}
-  projectileSpeed: 20
-  range: 12
-  fireRate: 1.5
+  projectileSpeed: 7.5
+  range: 11
+  fireRate: 2
   damage: 10
-  moveSpeed: 5
+  moveSpeedRange: {x: 10, y: 14}
   radiusOfSatisfaction: 6
-  attackDuration: 0.5
+  attackDuration: 1
+  visionRange: 20
 --- !u!50 &6345111171694431056
 Rigidbody2D:
   serializedVersion: 5
@@ -167,7 +168,7 @@ SpriteRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: -2135585597343286014, guid: 5aa8b770bc43046bc8d993d0d5b7f4a5, type: 3}
-  m_Color: {r: 0.4603774, g: 0.41434076, b: 0.21368462, a: 1}
+  m_Color: {r: 0.19339621, g: 1, b: 0.8419721, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0

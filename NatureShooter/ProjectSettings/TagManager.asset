@@ -5,6 +5,9 @@ TagManager:
   serializedVersion: 3
   tags:
   - Bird
+  - WaveManager
+  - TopLeftBound
+  - BottomRightBound
   layers:
   - Default
   - TransparentFX

@@ -12,6 +12,14 @@ public class BullyEnemy : EnemyBase
 	[SerializeField] protected float attackDuration;
 	[SerializeField] protected GameObject rightPunch;
 	[SerializeField] protected GameObject leftPunch;
+	[SerializeField] protected float visionRange;
+
+	private float timeBetweenWanders;
+	[SerializeField] private Vector2 timeBetweenWandersRange;
+	private float wanderTime;
+	[SerializeField] private Vector2 wanderTimeRange;
+
+	private float baseSpeed;
 
 	private enum States
 	{
@@ -35,11 +43,19 @@ public class BullyEnemy : EnemyBase
 		base.Start();
 		SetState(States.Chasing);
 		currentPunch = rightPunch;
+		moveSpeed = Random.Range(moveSpeedRange.x, moveSpeedRange.y);
+		baseSpeed = moveSpeed;
+		GetNewWanderStats();
 	}
 
-	protected override void Update()
+	private void GetNewWanderStats()
 	{
-		base.Update();
+		timeBetweenWanders = Random.Range(timeBetweenWandersRange.x, timeBetweenWandersRange.y);
+		wanderTime = Random.Range(wanderTimeRange.x, wanderTimeRange.y);
+	}
+
+	protected void FixedUpdate()
+	{
 		switch (state)
 		{
 			case (States.Idling):
@@ -57,30 +73,68 @@ public class BullyEnemy : EnemyBase
 
 	private void IdlingBehavior()
 	{
+		if (wanderRoutine == null) wanderRoutine = StartCoroutine(WanderRoutine());
 
+		Vector2 distToTarget = player.transform.position - transform.position;
+		if (distToTarget.magnitude < visionRange)
+		{
+			if (wanderRoutine != null) StopCoroutine(wanderRoutine);
+			wanderRoutine = null;
+			StopEnemy();
+			SetState(States.Chasing);
+		}
+	}
+
+	private Coroutine wanderRoutine;
+	private IEnumerator WanderRoutine()
+	{
+		while (true)
+		{
+			GetNewWanderStats();
+
+			float angle = Random.Range(0f, 360f) * Mathf.Deg2Rad;
+			Vector2 randomDir = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+
+			transform.up = randomDir;
+
+			rb.linearVelocity = transform.up * moveSpeed * .25f;
+
+			yield return new WaitForSeconds(wanderTime);
+			StopEnemy();
+			yield return new WaitForSeconds(timeBetweenWanders);
+		}
 	}
 
 	// Chasing -> Idling
 	// ✅ Chasing -> Attacking
+	private float chaseRampSpeed = 0f;
 	private void ChasingBehavior()
 	{
 		//Points from this bully to the player
 		Vector2 distToTarget = player.transform.position - transform.position;
+		moveSpeed += chaseRampSpeed;
+		chaseRampSpeed += .06f * Time.deltaTime;
 		// Chasing -> Attacking
 		if (distToTarget.magnitude <= range)
 		{
 			SetState(States.Attacking);
+			moveSpeed = baseSpeed;
+			chaseRampSpeed = 0f;
 			return;
 		}
+		if (distToTarget.magnitude > visionRange)
+		{
+			moveSpeed = baseSpeed;
+			chaseRampSpeed = 0f;
+			SetState(States.Idling);
+		}
 		runKinematicArrive();
-
-		
 	}
 
 	int punchCount = 0;
 	GameObject currentPunch;
 	private void PunchPlayer()
-	{	
+	{
 		if ((playerTransform.position - transform.position).magnitude > range) { return; }
 		if (projectilePrefab == null || playerTransform == null) return;
 
@@ -89,7 +143,8 @@ public class BullyEnemy : EnemyBase
 		if (punchCount % 2 == 0)
 		{
 			currentPunch = rightPunch;
-		} else
+		}
+		else
 		{
 			currentPunch = leftPunch;
 		}
@@ -106,19 +161,20 @@ public class BullyEnemy : EnemyBase
 		currentPunch.SetActive(true);
 		yield return new WaitForSeconds(attackDuration);
 		currentPunch.SetActive(false);
-	// 	yield return new WaitForSeconds(attackDuration / 2);
-	// 	ShootAtPlayer();
-	// 	yield return new WaitForSeconds(attackDuration / 2);
-	// 	SetState(States.Chasing);
+		// 	yield return new WaitForSeconds(attackDuration / 2);
+		// 	ShootAtPlayer();
+		// 	yield return new WaitForSeconds(attackDuration / 2);
+		// 	SetState(States.Chasing);
 		punchCount++;
 		SetState(States.Chasing);
 		StopCoroutine(attackTimerCoroutine);
 		attackTimerCoroutine = null;
 	}
-	
+
 	private Coroutine attackTimerCoroutine;
 	private void AttackingBehavior()
 	{
+		StopEnemy();
 		if (attackTimerCoroutine == null)
 		{
 			Debug.Log("attack timer coroutine started");

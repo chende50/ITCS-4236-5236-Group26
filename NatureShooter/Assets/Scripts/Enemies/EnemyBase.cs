@@ -7,6 +7,9 @@ public class EnemyBase : MonoBehaviour
 	protected Transform playerTransform;
 	protected const string PLAYER = "Player";
 
+	private Transform bottomRightBound;
+	private Transform topLeftBound;
+
 	[Header("Basic Attributes")]
 	[SerializeField] protected int score;
 	[SerializeField] protected float health;
@@ -19,27 +22,35 @@ public class EnemyBase : MonoBehaviour
 	[SerializeField] protected float fireRate = 2f;
 	[SerializeField] protected float damage = 1f;
 
+	protected float moveSpeed;
 	[Header("Movement Attributes")]
-	[SerializeField] protected float moveSpeed = 2f;
+	[SerializeField] protected Vector2 moveSpeedRange;
 
+	protected Rigidbody2D rb;
 	private int hitTracker = 0;
+	private WaveManager waveManager;
 
 	protected virtual void Start()
 	{
 		player = GameObject.FindWithTag(PLAYER).GetComponent<Player>();
+		topLeftBound = GameObject.FindWithTag("TopLeftBound").GetComponent<Transform>();
+		bottomRightBound = GameObject.FindWithTag("BottomRightBound").GetComponent<Transform>();
+		waveManager = GameObject.FindWithTag("WaveManager").GetComponent<WaveManager>();
 
 		if (player != null)
 		{
 			playerTransform = player.transform;
 		}
+		rb = GetComponent<Rigidbody2D>();
 	}
 
 	protected virtual void Death()
 	{
 		int oldScore = score;
-		score = score - hitTracker;
+		score = score - (score / 10 * hitTracker);
 		Debug.Log(score);
 		player.AddScore(score);
+		waveManager.EnemyKilled();
 		Destroy(this.gameObject);
 	}
 
@@ -54,6 +65,10 @@ public class EnemyBase : MonoBehaviour
 		{
 			Death();
 		}
+		float clampOffset = 1f;
+		float x = Mathf.Clamp(transform.position.x, topLeftBound.position.x + clampOffset, bottomRightBound.position.x - clampOffset);
+		float y = Mathf.Clamp(transform.position.y, bottomRightBound.position.y + clampOffset, topLeftBound.position.y - clampOffset);
+		transform.position = new Vector3(x, y, transform.position.z);
 	}
 
 	public virtual void TakeDamage(float damage)
@@ -66,13 +81,15 @@ public class EnemyBase : MonoBehaviour
 		if ((playerTransform.position - transform.position).magnitude > range) { return; }
 		if (projectilePrefab == null || playerTransform == null) return;
 
-		Vector2 direction = (playerTransform.position - transform.position).normalized;
+		Vector2 baseDirection = ((Vector2)playerTransform.position - (Vector2)transform.position).normalized;
+
+		float spreadAngle = Random.Range(-30f, 30f);
+		Vector2 direction = Quaternion.Euler(0f, 0f, spreadAngle) * baseDirection;
 
 		GameObject projectile = Instantiate(projectilePrefab, transform.position, Quaternion.identity);
 
 		BasicBullet projectileScript = projectile.AddComponent<BasicBullet>();
-		projectileScript.Constructor(direction, projectileSpeed, range, damage, this);
-
+		projectileScript.Constructor(baseDirection, projectileSpeed, range, damage, this);
 	}
 
 	protected void RotateEnemy()
@@ -83,9 +100,17 @@ public class EnemyBase : MonoBehaviour
 
 	protected void MoveEnemy()
 	{
-		Vector3 dirToTarget3 = GetDirToTargetVector3();
+		Vector2 dirToTarget = GetDirToTarget();
 
-		transform.position += dirToTarget3 * moveSpeed * Time.deltaTime;
+		rb.linearVelocity = dirToTarget * moveSpeed;
+	}
+
+	protected void StopEnemy()
+	{
+		if (rb != null)
+		{
+			rb.linearVelocity = Vector2.zero;
+		}
 	}
 
 	protected void runKinematicArrive()

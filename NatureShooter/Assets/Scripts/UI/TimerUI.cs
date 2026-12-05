@@ -4,7 +4,7 @@ using UnityEngine;
 public class TimerUI : MonoBehaviour
 {
 	[SerializeField] private TextMeshProUGUI textBox;
-	[SerializeField] private EnemySpawnManager enemySpawnManager;
+	[SerializeField] private WaveManager waveManager;
 	private Player player;
 	private const string PLAYER = "Player";
 	private float startTime;
@@ -19,7 +19,16 @@ public class TimerUI : MonoBehaviour
 
 	private void Update()
 	{
-		textBox.text = "Survived for: " + Mathf.RoundToInt(player.GetTime() - startTime).ToString() + "s\n";
-		textBox.text += "Next wave in: " + Mathf.RoundToInt(enemySpawnManager.GetNextSpawnAt() - player.GetTime()).ToString() + "s\n";
+		// add in a timer when enemies left in wave is 0, too lazy to do rn
+		if (waveManager.FinishedSpawning)
+		{
+			textBox.text = "Survived for: " + Mathf.RoundToInt(player.GetTime() - startTime).ToString() + "s\n";
+			textBox.text += "Enemies Left In Wave " + waveManager.CurrentWave + ": " + Mathf.RoundToInt(waveManager.GetAliveEnemies()).ToString() + "\n";
+		}
+		else if (!waveManager.FinishedSpawning)
+		{
+			textBox.text = "Survived for: " + Mathf.RoundToInt(player.GetTime() - startTime).ToString() + "s\n";
+		}
+
 	}
 }
