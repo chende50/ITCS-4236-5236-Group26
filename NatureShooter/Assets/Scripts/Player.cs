@@ -99,7 +99,14 @@ public class Player : MonoBehaviour
 		{
 			playerAnimator.speed = 1f;
 		}
-	}
+
+		// If player hp is 0 go back to main menu
+		if (playerHealth <= 0f)
+		{
+			UnityEngine.Debug.Log("Player is dead");
+			UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
+        }
+    }
 
 	public void TogglePause()
 	{
